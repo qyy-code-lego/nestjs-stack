@@ -269,7 +269,7 @@ export class RequestLogsService {
 
   private stringifyAccessLogValue(value: unknown): string {
     const result = JSON.stringify(value);
-    return result === undefined ? String(value) : result;
+    return this.maskPii(result === undefined ? String(value) : result);
   }
 
   private isIgnoredByDecorator(context: ExecutionContext): boolean {
@@ -365,7 +365,17 @@ export class RequestLogsService {
   }
 
   private getFullPath(request: Request) {
-    return request.originalUrl || request.url || request.path || '/';
+    return this.maskPii(request.originalUrl || request.url || request.path || '/');
+  }
+
+  /**
+   * 日志 PII 掩码（隐私留存整改）：手机号、邮箱不得明文写入日志。
+   * 手机号用数字边界防误伤 UUID/长数字串；密码/token 由 maskedHeaders 与 body 采集开关控制。
+   */
+  private maskPii(text: string): string {
+    return text
+      .replace(/(?<!\d)1[3-9]\d{9}(?!\d)/g, '***')
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '***');
   }
 
   private getPathWithoutQuery(fullPath: string) {
@@ -468,11 +478,14 @@ export class RequestLogsService {
 
     if (
       value === null ||
-      typeof value === 'string' ||
       typeof value === 'number' ||
       typeof value === 'boolean'
     ) {
       return value;
+    }
+
+    if (typeof value === 'string') {
+      return this.maskPii(value);
     }
 
     if (typeof value === 'bigint') {
