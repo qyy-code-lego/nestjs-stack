@@ -89,7 +89,11 @@ export class CredentialCheckService implements CredentialChecker, OnModuleInit {
           [accountId],
         );
         if (!row || row.length === 0) return null;
-        return row[0].status;
+        // 账号状态机（account-lifecycle）：graduated 已结业 / expired 结业已逾期 仍为有效在籍状态
+        // （可浏览资源/下载证书/参加综合检测），会话守卫只应拦截 disabled/locked/canceled。
+        // 原样返回会把结业学员误判「账号已被停用」全端点 401。
+        const s = row[0].status;
+        return s === 'graduated' || s === 'expired' ? 'active' : s;
       } else {
         // admin / resource: accountId = op_account.id
         const row = await this.dataSource.query(
