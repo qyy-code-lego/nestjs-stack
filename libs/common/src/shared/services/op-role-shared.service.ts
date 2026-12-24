@@ -373,6 +373,16 @@ export class OpRoleSharedService {
       await this.clearRoleCaches(role);
     }
 
+    // BUG-032：角色权限变更后须清除该角色下已绑定用户的权限缓存（24h TTL），
+    // 否则已授权用户登录仍读旧缓存，表现为「已授权但登录无权限/部分功能缺失」。
+    const boundUsers = await this.userRoleRepository.find({
+      where: { roleId },
+      select: ['opUserId'],
+    });
+    for (const ur of boundUsers) {
+      await this.permissionService.clearUserPermissionCache(String(ur.opUserId));
+    }
+
     this.logger.log(
       `角色 ${roleId} 权限已更新，共 ${normalizedCodes.length} 个权限`,
     );
