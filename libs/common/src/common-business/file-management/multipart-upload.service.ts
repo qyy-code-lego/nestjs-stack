@@ -210,9 +210,14 @@ export class MultipartUploadService {
           .httpStatusAs(409);
       }
       if (file.completed) {
-        throw new BizError('该 OSS key 已有完成文件，请为新文件生成新 key')
-          .codeAs(409)
-          .httpStatusAs(409);
+        // BUG-043：同内容重复上传/替换复用已完成文件（返回 completed+fullUrl），不再 409 阻断
+        return {
+          upload: { key: location.key, uploadId: undefined, ossConfigCode: location.ossConfigCode },
+          file,
+          chunkSize: file.chunkSize ?? 0,
+          parts: [],
+          completed: true as const,
+        };
       }
       if (file.size !== `${fileSize}`) {
         throw new BizError('续传文件大小与原上传任务不一致').codeAs(409);
