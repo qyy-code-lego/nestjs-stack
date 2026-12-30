@@ -10,7 +10,7 @@ cp env/playground.env.example env/playground.env   # 初始化环境变量
 pnpm dev:play                                       # 启动 playground（调试端口 9232）
 ```
 
-启动前先按本地环境修改 `env/playground.env` 中的数据库、Redis 等连接信息。终端出现 `App HTTP Server is running on` 即表示 HTTP 服务已启动，按模板配置监听 `http://localhost:2400`。
+启动前先按本地环境修改 `env/playground.env` 中的数据库、Redis、Kafka 等连接信息，这三项连不上时应用无法启动；RabbitMQ 连不上只会持续重试。终端出现 `App HTTP Server is running on` 即表示 HTTP 服务已启动，按模板配置监听 `http://localhost:2400`，直接访问返回 401“缺少令牌”属于正常现象。
 
 > playground 默认没有接入健康检查。需要 `GET /health`、`GET /health/ready` 时，在根 Module 引入 `HealthModule.forRoot()`，见 [可观测性](../specs/observability)。
 
