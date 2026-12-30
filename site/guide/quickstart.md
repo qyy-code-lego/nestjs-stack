@@ -7,10 +7,12 @@
 ```bash
 pnpm install
 cp env/playground.env.example env/playground.env   # 初始化环境变量
-pnpm dev:playground                                 # 启动 playground（调试端口 9232）
+pnpm dev:play                                       # 启动 playground（调试端口 9232）
 ```
 
-启动后访问健康检查端点确认存活：`GET /health`（liveness）、`GET /health/ready`（readiness，含 DB/Redis 检查）。
+启动前先按本地环境修改 `env/playground.env` 中的数据库、Redis 等连接信息。终端出现 `App HTTP Server is running on` 即表示 HTTP 服务已启动，按模板配置监听 `http://localhost:2400`。
+
+> playground 默认没有接入健康检查。需要 `GET /health`、`GET /health/ready` 时，在根 Module 引入 `HealthModule.forRoot()`，见 [可观测性](../specs/observability)。
 
 ## 2. 阅读顺序
 
@@ -39,7 +41,7 @@ Agent 检索流程见 [Agent 落地说明](../agent/)。
 
 | 命令 | 说明 |
 | - | - |
-| `pnpm dev:playground` | 启动 playground（watch + debug） |
+| `pnpm dev:play` | 启动 playground（watch + debug） |
 | `pnpm build` | 编译 web lib 与 playground |
 | `pnpm lint` / `pnpm format` | ESLint 校验修复 / Prettier 格式化 |
 | `pnpm skills:validate` | 校验 skill frontmatter 与 README 索引一致 |
