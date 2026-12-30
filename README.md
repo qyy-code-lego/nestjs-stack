@@ -48,20 +48,20 @@ env/             各应用的环境变量模板
 
 ## 快速开始
 
-需要先准备 Node.js、pnpm、PostgreSQL 和 Redis；使用消息队列演示时，还需要 Kafka 和 RabbitMQ。
+需要先准备 Node.js、pnpm、PostgreSQL、Redis 和 Kafka，缺少任何一个 playground 都无法启动。RabbitMQ 只用于消息演示，连不上时会持续重试，不影响 HTTP 服务。
 
 ```bash
 # 1. 安装依赖
 pnpm install
 
-# 2. 创建环境配置，并按本地环境修改数据库、Redis 等连接信息
+# 2. 创建环境配置，并按本地环境修改数据库、Redis、Kafka 等连接信息
 cp env/playground.env.example env/playground.env
 
 # 3. 启动示例应用（监听文件变化）
 pnpm dev:play
 ```
 
-按模板配置，应用监听 `http://localhost:2400`，端口由 `PORT` 控制。建表语句在 [`libs/entities/DDL`](libs/entities/DDL)。
+按模板配置，应用监听 `http://localhost:2400`，端口由 `PORT` 控制。直接访问返回 401“缺少令牌”，说明服务已正常启动。建表语句在 [`libs/entities/DDL`](libs/entities/DDL)。
 
 ### 调试
 
